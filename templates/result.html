@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Document Analysis Result</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <style>
+
+        body{
+            background:#f4f7fc;
+        }
+
+        .card{
+            border:none;
+            border-radius:15px;
+            box-shadow:0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom:20px;
+        }
+
+        .header{
+            background:linear-gradient(90deg,#4f46e5,#06b6d4);
+            color:white;
+            padding:25px;
+            border-radius:15px;
+            text-align:center;
+            margin-bottom:25px;
+        }
+
+        .badge-keyword{
+            margin:4px;
+            padding:8px;
+            font-size:14px;
+        }
+
+        pre{
+            white-space:pre-wrap;
+            word-wrap:break-word;
+        }
+
+    </style>
+
+    <style>
+
+.stats-card{
+    border-radius:15px;
+    text-align:center;
+    padding:20px;
+    transition:0.3s;
+}
+
+.stats-card:hover{
+    transform:translateY(-5px);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+    <!-- Header -->
+
+    <div class="header">
+
+        <h1>
+            🤖 AI-Powered Contract & Document Intelligence System
+        </h1>
+
+        <p>
+            NLP • Text Mining • Machine Learning
+        </p>
+
+    </div>
+
+    <div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card text-center bg-primary text-white">
+            <div class="card-body">
+                <h2>{{ stats.Words }}</h2>
+                <p>Total Words</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center bg-success text-white">
+            <div class="card-body">
+                <h2>{{ stats.Characters }}</h2>
+                <p>Characters</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center bg-warning">
+            <div class="card-body">
+                <h2>{{ stats.Sentences }}</h2>
+                <p>Sentences</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center bg-danger text-white">
+            <div class="card-body">
+                <h2>{{ stats.Entities }}</h2>
+                <p>Entities Found</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Document Statistics Chart -->
+
+<div class="card">
+
+    <div class="card-header bg-primary text-white">
+        📊 Document Statistics Chart
+    </div>
+
+    <div class="card-body">
+        <canvas id="statsChart"></canvas>
+    </div>
+
+</div>
+
+    <!-- Analysis Overview -->
+
+<div class="card">
+
+    <div class="card-header bg-success text-white">
+
+        📋 Analysis Overview
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row text-center">
+
+            <div class="col-md-3">
+
+                <h4>{{ ml_document_type }}</h4>
+
+                <small class="text-muted">
+                    Document Type
+                </small>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <h4>{{ confidence }}%</h4>
+
+                <small class="text-muted">
+                    Confidence
+                </small>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <h4>{{ risks|length }}</h4>
+
+                <small class="text-muted">
+                    Risks Found
+                </small>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <h4>{{ clauses|length }}</h4>
+
+                <small class="text-muted">
+                    Clauses Found
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!--Model Performance-->
+
+<div class="card shadow mb-4">
+
+    <div class="card-header bg-info text-white">
+        📊 Model Performance
+    </div>
+
+    <div class="card-body">
+
+    <p><b>Algorithm:</b> Multinomial Naive Bayes</p>
+
+    <p><b>Feature Extraction:</b> TF-IDF Vectorization</p>
+
+    <p><b>Training Samples:</b> 500</p>
+
+    <p><b>Agreement Types:</b> 10</p>
+
+    <p><b>Model Accuracy:</b> 99.00%</p>
+
+    <p><b>Precision:</b> 99.09%</p>
+
+    <p><b>Recall:</b> 99.00%</p>
+
+    <p><b>F1 Score:</b> 99.00%</p>
+
+    <hr>
+
+    <p><b>Predicted Class:</b> {{ ml_document_type }}</p>
+
+    <p><b>Confidence Score:</b> {{ confidence }}%</p>
+
+    <div class="progress">
+        <div class="progress-bar bg-success"
+             role="progressbar"
+             style="width: {{ confidence }}%">
+            {{ confidence }}%
+        </div>
+    </div>
+
+</div>
+
+    </div>
+
+</div>
+
+
+    <!-- Document Classification -->
+
+    <div class="card">
+
+        <div class="card-header bg-dark text-white">
+
+            📁 Document Classification
+
+        </div>
+
+        <div class="card-body">
+
+            <h4>{{ document_type }}</h4>
+
+        </div>
+
+    </div>
+
+<!-- Document Information -->
+
+<div class="card">
+
+    <div class="card-header bg-success text-white">
+
+        📑 Document Information
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            {% for key, value in document_info.items() %}
+
+            <div class="col-md-4 mb-3">
+
+                <div class="border rounded p-3 text-center">
+
+                    <h6 class="text-muted">
+
+                        {{ key }}
+
+                    </h6>
+
+                    <h5>
+
+                        {{ value }}
+
+                    </h5>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!--project timeline-->
+
+    <div class="card">
+
+    <div class="card-header bg-warning text-dark">
+
+        📅 Project Timeline
+
+    </div>
+
+    <div class="card-body">
+
+        {% if timeline_info %}
+
+        <table class="table table-bordered">
+
+            {% for key, value in timeline_info.items() %}
+
+            <tr>
+                <th>{{ key }}</th>
+                <td>{{ value }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+
+        <p>No timeline information found.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!--machine learning Model-->
+<!-- Machine Learning Model -->
+
+<div class="card shadow mb-4">
+
+    <div class="card-header bg-success text-white">
+
+        🤖 Machine Learning Model
+
+    </div>
+
+    <div class="card-body">
+
+        <h4 class="text-center">
+
+            {{ ml_document_type }}
+
+        </h4>
+
+        <hr>
+
+        <p>
+
+            <strong>Confidence Score:</strong>
+
+            {{ confidence }}%
+
+        </p>
+
+        <div class="progress mb-3">
+
+            <div class="progress-bar bg-success"
+                 role="progressbar"
+                 style="width: {{ confidence }}%">
+
+                {{ confidence }}%
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-success text-center">
+
+            ✅ Document Successfully Classified
+
+        </div>
+
+    </div>
+
+</div>
+    <!-- Summary -->
+
+    <div class="card">
+
+        <div class="card-header bg-primary text-white">
+
+            📄 AI Generated Summary
+
+        </div>
+
+        <div class="card-body">
+            <blockquote class="blockquote">
+               {{ summary }}
+            </blockquote>
+       </div>
+  </div>
+    <!-- Text Mining -->
+
+    <div class="card">
+
+        <div class="card-header bg-info text-white">
+
+            📊 Text Mining Analysis
+
+        </div>
+
+        <div class="card-body">
+
+            <p>
+
+                <strong>Total Tokens:</strong>
+
+                {{ text_mining.total_tokens }}
+
+            </p>
+
+            <p>
+
+                <strong>Unique Words:</strong>
+
+                {{ text_mining.unique_words }}
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Keywords -->
+
+    <div class="card">
+
+        <div class="card-header bg-warning">
+
+            🔑 Keyword Extraction
+
+        </div>
+
+        <div class="card-body">
+
+            {% for word, count in keywords %}
+
+                <span class="badge bg-primary badge-keyword">
+
+                    {{ word }} ({{ count }})
+
+                </span>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- POS Tagging -->
+
+  <!-- <div class="card">
+
+        <div class="card-header bg-secondary text-white">
+
+            📝 POS Tagging
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-striped">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Word</th>
+
+                        <th>Tag</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for word, tag in pos_tags %}
+
+                    <tr>
+
+                        <td>{{ word }}</td>
+
+                        <td>{{ tag }}</td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div> -->
+
+    <!-- key Entities -->
+
+    <div class="card">
+
+        <div class="card-header bg-warning">
+
+            🏢 Key Entities Extracted
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-striped">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Entity</th>
+
+                        <th>Type</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for entity in entities %}
+
+                    <tr>
+
+                        <td>{{ entity.text }}</td>
+
+                        <td>{{ entity.label }}</td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+<!-- Contract Risk Assessment -->
+
+<div class="card">
+
+    <div class="card-header bg-danger text-white">
+
+        📊 Contract Risk Assessment
+
+    </div>
+
+    <div class="card-body text-center">
+
+        <h2>{{ risk_score }}</h2>
+
+        <p class="text-muted">
+
+            Risk Score
+
+        </p>
+
+        {% if risk_level == "LOW" %}
+
+        <div class="alert alert-success">
+
+            🟢 LOW RISK
+
+        </div>
+
+        {% elif risk_level == "MEDIUM" %}
+
+        <div class="alert alert-warning">
+
+            🟡 MEDIUM RISK
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-danger">
+
+            🔴 HIGH RISK
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+
+    <!-- Risk Analysis -->
+
+    <div class="card">
+
+    <div class="card-header bg-danger text-white">
+        ⚠️ Key Risks Identified
+    </div>
+
+    <div class="card-body">
+
+        {% if risks %}
+
+            <ul class="list-group">
+
+                {% for risk in risks %}
+
+                <li class="list-group-item">
+                    ⚠️ {{ risk }}
+                </li>
+
+                {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <div class="alert alert-success">
+                ✅ No major risks detected in this document.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+    <!-- Clauses -->
+
+    <div class="card">
+
+        <div class="card-header bg-dark text-white">
+
+            📑 Important Clauses Found
+
+        </div>
+
+        <div class="card-body">
+
+            <ul>
+
+            {% for clause in clauses %}
+
+                <li>{{ clause }}</li>
+
+            {% endfor %}
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    <!-- Question Answering -->
+
+    <div class="card">
+
+        <div class="card-header bg-primary text-white">
+
+            ❓ Ask Question About Document
+
+        </div>
+
+        <div class="card-body">
+
+            <form action="/ask" method="POST">
+
+    <input
+        type="text"
+        name="question"
+        class="form-control"
+        placeholder="Ask a question about the document..."
+        required>
+
+    <p class="text-muted mt-2">
+
+    Try asking:
+
+    <br>
+
+    • Who are the parties involved?
+
+    <br>
+
+    • What is the agreement about?
+
+    <br>
+
+    • What is the contract value?
+
+    <br>
+
+    • What is the effective date?
+
+    <br>
+
+    • What are the key obligations?
+
+    <br>
+
+    • What is the project duration?
+
+</p>
+
+    <br>
+
+    <button
+        type="submit"
+        class="btn btn-primary">
+
+        Ask Question
+
+    </button>
+
+</form>
+
+        </div>
+
+    </div>
+           
+<!--Technologies Used-->
+
+    <div class="card">
+
+    <div class="card-header bg-info text-white">
+
+        🛠 Technologies Used
+
+    </div>
+
+    <div class="card-body text-center">
+
+        <span class="badge bg-primary m-1">Python</span>
+
+        <span class="badge bg-success m-1">Flask</span>
+
+        <span class="badge bg-warning text-dark m-1">NLTK</span>
+
+        <span class="badge bg-danger m-1">spaCy</span>
+
+        <span class="badge bg-secondary m-1">Scikit-Learn</span>
+
+        <span class="badge bg-dark m-1">TF-IDF</span>
+
+        <span class="badge bg-primary m-1">Machine Learning</span>
+
+        <span class="badge bg-success m-1">Bootstrap</span>
+
+    </div>
+
+</div>
+  
+
+    <!-- Extracted Text -->
+
+    <details class="mb-4">
+
+<summary class="btn btn-secondary">
+
+📄 View Complete Document
+
+</summary>
+
+<div class="card mt-3">
+
+<div class="card-body">
+
+<pre>{{ text }}</pre>
+
+</div>
+
+</div>
+
+</details>
+
+    
+    <!-- Footer -->
+
+    <div class="text-center mb-5">
+
+        <a href="/" class="btn btn-success">
+
+            Upload Another Document
+
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+const ctx = document.getElementById('statsChart');
+
+new Chart(ctx, {
+
+    type: 'bar',
+
+    data: {
+
+        labels: [
+            'Words',
+            'Characters',
+            'Sentences',
+            'Entities'
+        ],
+
+        datasets: [{
+
+            label: 'Document Statistics',
+
+            data: [
+                {{ stats.Words }},
+                {{ stats.Characters }},
+                {{ stats.Sentences }},
+                {{ stats.Entities }}
+            ]
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+                display: true
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+</body>
+
+</html>
